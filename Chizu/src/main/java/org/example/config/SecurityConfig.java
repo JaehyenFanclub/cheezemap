@@ -56,17 +56,8 @@ public class SecurityConfig {
                         // CORS Preflight
                         .requestMatchers(CorsUtils::isPreFlightRequest).permitAll()
 
-                        // 정적 파일
+                        // API 문서 / 업로드 이미지 / 에러
                         .requestMatchers(
-                                "/",
-                                "/html/**",
-                                "/signup",
-                                "/profile-edit",
-                                "/complete-profile",
-                                "/css/**",
-                                "/js/**",
-                                "/png/**",
-                                "/favicon.ico",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**",
