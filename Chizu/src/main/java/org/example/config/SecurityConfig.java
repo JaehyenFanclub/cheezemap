@@ -76,6 +76,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/user/signup",
+                                "/user/email/send",
+                                "/user/email/verify",
                                 "/user/auth/login"
                         ).permitAll()
 

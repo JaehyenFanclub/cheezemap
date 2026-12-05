@@ -34,9 +34,11 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final TokenBlacklist tokenBlacklist;
+    private final EmailVerificationService emailVerificationService;
 
     @Transactional
     public void signup(SignupRequest request) {
+        emailVerificationService.requireVerified(request.email());
         if (userRepository.existsByEmailAndDeletedFalse(request.email())) {
             throw new IllegalArgumentException("이미 사용 중인 이메일입니다.");
         }
@@ -55,12 +57,13 @@ public class UserService {
                 .phone(request.phone())
                 .birth(request.birth())
                 .sex(request.sex())
-                .isAdmin(request.isAdmin())
+                .isAdmin(false) // 관리자 권한은 가입 요청으로 받지 않는다
                 .provider(SocialProvider.LOCAL)
                 .build();
 
         user.markCreated(null);
         userRepository.save(user);
+        emailVerificationService.clear(request.email());
     }
 
     @Transactional(readOnly = true)

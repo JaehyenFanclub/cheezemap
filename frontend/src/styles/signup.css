@@ -268,6 +268,35 @@ a {
     line-height: 1.4;
 }
 
+.field-error.field-note {
+    color: var(--success);
+}
+
+.email-verify-button {
+    height: 31px;
+    flex-shrink: 0;
+    margin-right: 7px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 9px;
+    color: var(--text);
+    background: var(--yellow);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.18s ease;
+}
+
+.email-verify-button:hover:not(:disabled) {
+    background: var(--yellow-dark);
+}
+
+.email-verify-button:disabled {
+    cursor: default;
+    opacity: 0.55;
+}
+
 /* =====================================================
    성별 선택
 ===================================================== */
