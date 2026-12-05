@@ -14,6 +14,7 @@ import org.example.config.JwtAuthenticationFilter;
 import org.example.review.dto.ReviewResponse;
 import org.example.review.service.ReviewService;
 import org.example.user.dto.*;
+import org.example.user.service.EmailVerificationService;
 import org.example.user.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -37,6 +38,7 @@ import java.util.List;
 public class UserController {
 
     private final UserService userService;
+    private final EmailVerificationService emailVerificationService;
     private final ReviewService reviewService;
 
     @Operation(
@@ -60,6 +62,20 @@ public class UserController {
     public MsgResponse signup(@Valid @RequestBody SignupRequest request) {
         userService.signup(request);
         return new MsgResponse("회원가입이 완료되었습니다.", "201");
+    }
+
+    @Operation(summary = "이메일 인증코드 발송", description = "회원가입용 6자리 인증코드를 이메일로 보냅니다. 5분간 유효합니다.")
+    @PostMapping("/email/send")
+    public MsgResponse sendEmailCode(@Valid @RequestBody EmailSendRequest request) {
+        emailVerificationService.sendCode(request.email(), request.language());
+        return new MsgResponse("인증코드를 발송했습니다.", "200");
+    }
+
+    @Operation(summary = "이메일 인증코드 확인", description = "발송된 인증코드를 확인합니다. 확인 후 30분 안에 회원가입해야 합니다.")
+    @PostMapping("/email/verify")
+    public MsgResponse verifyEmailCode(@Valid @RequestBody EmailVerifyRequest request) {
+        emailVerificationService.verifyCode(request.email(), request.code());
+        return new MsgResponse("이메일 인증이 완료되었습니다.", "200");
     }
 
     @Operation(
