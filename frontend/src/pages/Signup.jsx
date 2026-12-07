@@ -23,7 +23,17 @@ const messages = {
         errorBirth: "생년월일을 선택해주세요.", errorGender: "성별을 선택해주세요.",
         errorTerms: "필수 약관에 동의해주세요.", errorForm: "입력한 정보를 다시 확인해주세요.",
         success: "회원가입이 완료되었습니다. 로그인 화면으로 이동합니다.",
-        signupFailed: "회원가입에 실패했습니다."
+        signupFailed: "회원가입에 실패했습니다.",
+        sendCode: "인증코드 발송", resendCode: "재발송", verifyCode: "확인", emailCode: "인증코드",
+        codePlaceholder: "메일로 받은 6자리 코드", codeSent: "인증코드를 발송했습니다. 메일함을 확인해주세요.",
+        emailVerified: "이메일 인증이 완료되었습니다.", errorEmailVerify: "이메일 인증을 완료해주세요.",
+        requestFailed: "요청에 실패했습니다.",
+        errorEmailTaken: "이미 사용 중인 이메일입니다.", errorNicknameTaken: "이미 사용 중인 닉네임입니다.",
+        errorPhoneTaken: "이미 사용 중인 전화번호입니다.", errorCodeCooldown: "인증코드는 1분 후에 다시 요청할 수 있습니다.",
+        errorMailSend: "인증 메일 발송에 실패했습니다. 잠시 후 다시 시도해주세요.",
+        errorCodeExpired: "인증코드가 만료되었습니다. 다시 요청해주세요.",
+        errorCodeAttempts: "인증 시도 횟수를 초과했습니다. 다시 요청해주세요.",
+        errorCodeWrong: "인증코드가 올바르지 않습니다."
     },
     ja: {
         visualTitle: "東京の素敵な場所を\n自分だけの地図に保存しましょう。",
@@ -43,7 +53,17 @@ const messages = {
         errorPasswordConfirm: "パスワードが一致しません。", errorPhone: "電話番号を正しく入力してください。",
         errorBirth: "生年月日を選択してください。", errorGender: "性別を選択してください。",
         errorTerms: "必須項目に同意してください。", errorForm: "入力内容をもう一度確認してください。",
-        success: "会員登録が完了しました。ログイン画面に移動します。", signupFailed: "会員登録に失敗しました。"
+        success: "会員登録が完了しました。ログイン画面に移動します。", signupFailed: "会員登録に失敗しました。",
+        sendCode: "認証コード送信", resendCode: "再送信", verifyCode: "確認", emailCode: "認証コード",
+        codePlaceholder: "メールで届いた6桁のコード", codeSent: "認証コードを送信しました。メールをご確認ください。",
+        emailVerified: "メール認証が完了しました。", errorEmailVerify: "メール認証を完了してください。",
+        requestFailed: "リクエストに失敗しました。",
+        errorEmailTaken: "すでに使用されているメールアドレスです。", errorNicknameTaken: "すでに使用されているニックネームです。",
+        errorPhoneTaken: "すでに使用されている電話番号です。", errorCodeCooldown: "認証コードは1分後に再度リクエストできます。",
+        errorMailSend: "認証メールの送信に失敗しました。しばらくしてからもう一度お試しください。",
+        errorCodeExpired: "認証コードの有効期限が切れました。もう一度リクエストしてください。",
+        errorCodeAttempts: "認証の試行回数を超えました。もう一度リクエストしてください。",
+        errorCodeWrong: "認証コードが正しくありません。"
     },
     en: {
         visualTitle: "Save great places in Tokyo\nto your own map.",
@@ -63,14 +83,55 @@ const messages = {
         errorPasswordConfirm: "Passwords do not match.", errorPhone: "Please enter a valid phone number.",
         errorBirth: "Please select your date of birth.", errorGender: "Please select your gender.",
         errorTerms: "Please agree to the required terms.", errorForm: "Please check the information you entered.",
-        success: "Your account has been created. Opening the login screen.", signupFailed: "Sign-up failed."
+        success: "Your account has been created. Opening the login screen.", signupFailed: "Sign-up failed.",
+        sendCode: "Send code", resendCode: "Resend", verifyCode: "Verify", emailCode: "Verification code",
+        codePlaceholder: "6-digit code from the email", codeSent: "Verification code sent. Please check your inbox.",
+        emailVerified: "Your email has been verified.", errorEmailVerify: "Please verify your email.",
+        requestFailed: "Request failed.",
+        errorEmailTaken: "This email is already in use.", errorNicknameTaken: "This nickname is already in use.",
+        errorPhoneTaken: "This phone number is already in use.", errorCodeCooldown: "You can request a new code in 1 minute.",
+        errorMailSend: "Failed to send the verification email. Please try again later.",
+        errorCodeExpired: "The verification code has expired. Please request a new one.",
+        errorCodeAttempts: "Too many attempts. Please request a new code.",
+        errorCodeWrong: "The verification code is incorrect."
     }
+};
+
+// 서버는 한국어 문구로 응답하므로, 알려진 문구는 화면 언어로 바꿔 보여준다.
+const SERVER_ERRORS = {
+    "이미 사용 중인 이메일입니다.": "errorEmailTaken",
+    "이미 사용 중인 닉네임입니다.": "errorNicknameTaken",
+    "이미 사용 중인 전화번호입니다.": "errorPhoneTaken",
+    "인증코드는 1분 후에 다시 요청할 수 있습니다.": "errorCodeCooldown",
+    "인증 메일 발송에 실패했습니다. 잠시 후 다시 시도해주세요.": "errorMailSend",
+    "인증코드가 만료되었습니다. 다시 요청해주세요.": "errorCodeExpired",
+    "인증 시도 횟수를 초과했습니다. 다시 요청해주세요.": "errorCodeAttempts",
+    "인증코드가 올바르지 않습니다.": "errorCodeWrong",
+    "이메일 인증이 필요합니다.": "errorEmailVerify"
 };
 
 const EMPTY_FORM = {
     userName: "", userNickname: "", email: "", password: "", passwordConfirm: "",
     phone: "", birth: "", SEX: "", agreeTerms: false
 };
+
+async function postJson(url, body, fallbackMessage) {
+    const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+    });
+    const contentType = response.headers.get("content-type") || "";
+    const data = contentType.includes("application/json")
+        ? await response.json().catch(() => null)
+        : await response.text().catch(() => "");
+
+    if (!response.ok) {
+        throw new Error(data?.msg || data?.message || data?.error
+            || (typeof data === "string" ? data : "") || fallbackMessage);
+    }
+    return data;
+}
 
 function goToLogin() {
     sessionStorage.setItem("cheeseMapOpenLogin", "1");
@@ -84,6 +145,39 @@ export default function Signup() {
     const [message, setMessage] = useState({ text: "", type: "" });
     const [shown, setShown] = useState({ password: false, passwordConfirm: false });
     const [submitting, setSubmitting] = useState(false);
+    // sent/verified에는 코드를 보낸/인증된 이메일을 담아, 이메일을 바꾸면 자동으로 무효가 되게 한다.
+    const [emailState, setEmailState] = useState({ sent: "", verified: "", code: "", busy: false });
+    const trimmedEmail = form.email.trim();
+    const emailVerified = Boolean(trimmedEmail) && emailState.verified === trimmedEmail;
+    const codeSent = Boolean(trimmedEmail) && emailState.sent === trimmedEmail;
+
+    const serverError = (error, fallbackKey) =>
+        SERVER_ERRORS[error.message] ? t(SERVER_ERRORS[error.message]) : (error.message || t(fallbackKey));
+
+    const emailAction = async (url, body, onSuccess) => {
+        setEmailState(prev => ({ ...prev, busy: true }));
+        setErrors(prev => ({ ...prev, email: "" }));
+        try {
+            await postJson(url, body, t("requestFailed"));
+            setEmailState(prev => ({ ...prev, ...onSuccess }));
+        } catch (error) {
+            setErrors(prev => ({ ...prev, email: serverError(error, "requestFailed") }));
+        } finally {
+            setEmailState(prev => ({ ...prev, busy: false }));
+        }
+    };
+
+    const sendCode = () => {
+        if (!/^\S+@\S+\.\S+$/.test(trimmedEmail)) {
+            setErrors(prev => ({ ...prev, email: t("errorEmail") }));
+            return;
+        }
+        emailAction("/user/email/send", { email: trimmedEmail, language },
+            { sent: trimmedEmail, verified: "", code: "" });
+    };
+
+    const verifyCode = () => emailAction("/user/email/verify", { email: trimmedEmail, code: emailState.code.trim() },
+        { verified: trimmedEmail });
 
     const update = event => {
         const { name, type, value, checked } = event.target;
@@ -110,6 +204,7 @@ export default function Signup() {
         if (!userName) next.userName = t("errorName");
         if (!userNickname) next.userNickname = t("errorNickname");
         if (!/^\S+@\S+\.\S+$/.test(email)) next.email = t("errorEmail");
+        else if (emailState.verified !== email) next.email = t("errorEmailVerify");
         if (form.password.length < 6) next.password = t("errorPassword");
         if (form.password !== form.passwordConfirm) next.passwordConfirm = t("errorPasswordConfirm");
         if (phone.length < 10) next.phone = t("errorPhone");
@@ -127,28 +222,15 @@ export default function Signup() {
         setMessage({ text: "", type: "" });
         setSubmitting(true);
         try {
-            const response = await fetch("/user/signup", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    userName, userNickname, password: form.password, email, phone,
-                    birth: form.birth, SEX: form.SEX === "true", isAdmin: false
-                })
-            });
-            const contentType = response.headers.get("content-type") || "";
-            const data = contentType.includes("application/json")
-                ? await response.json().catch(() => null)
-                : await response.text().catch(() => "");
-
-            if (!response.ok) {
-                throw new Error(data?.msg || data?.message || data?.error
-                    || (typeof data === "string" ? data : "") || t("signupFailed"));
-            }
+            await postJson("/user/signup", {
+                userName, userNickname, password: form.password, email, phone,
+                birth: form.birth, SEX: form.SEX === "true"
+            }, t("signupFailed"));
 
             setMessage({ text: t("success"), type: "success" });
             setTimeout(goToLogin, 600);
         } catch (error) {
-            setMessage({ text: error.message || t("signupFailed"), type: "error" });
+            setMessage({ text: serverError(error, "signupFailed"), type: "error" });
         } finally {
             setSubmitting(false);
         }
@@ -246,7 +328,48 @@ export default function Signup() {
                         <div className="form-grid">
                             {textField("userName", "ti-user", "name", { type: "text", maxLength: 30, placeholder: t("namePlaceholder"), autoComplete: "name" })}
                             {textField("userNickname", "ti-mood-smile", "nickname", { type: "text", maxLength: 20, placeholder: t("nicknamePlaceholder") })}
-                            {textField("email", "ti-mail", "email", { type: "email", placeholder: "cheese@example.com", autoComplete: "email" }, true)}
+                            <label className="field full">
+                                <span><span>{t("email")}</span> <b>*</b></span>
+                                <div className={`input-wrap${errors.email ? " is-error" : ""}`}>
+                                    <i className={`ti ${emailVerified ? "ti-mail-check" : "ti-mail"}`}></i>
+                                    <input
+                                        id="email" name="email" type="email" value={form.email} onChange={update}
+                                        placeholder="cheese@example.com" autoComplete="email" required
+                                    />
+                                    <button
+                                        type="button" className="email-verify-button"
+                                        disabled={emailState.busy || emailVerified} onClick={sendCode}
+                                    >
+                                        {emailVerified
+                                            ? <i className="ti ti-check" aria-label={t("emailVerified")}></i>
+                                            : t(codeSent ? "resendCode" : "sendCode")}
+                                    </button>
+                                </div>
+                                <small className={`field-error${!errors.email && codeSent ? " field-note" : ""}`} aria-live="polite">
+                                    {errors.email || (emailVerified ? t("emailVerified") : codeSent ? t("codeSent") : "")}
+                                </small>
+                            </label>
+
+                            {codeSent && !emailVerified && (
+                                <label className="field full">
+                                    <span><span>{t("emailCode")}</span> <b>*</b></span>
+                                    <div className="input-wrap">
+                                        <i className="ti ti-key"></i>
+                                        <input
+                                            id="emailCode" name="emailCode" inputMode="numeric" maxLength={6}
+                                            autoComplete="one-time-code" placeholder={t("codePlaceholder")}
+                                            value={emailState.code}
+                                            onChange={event => setEmailState(prev => ({ ...prev, code: event.target.value.replace(/\D/g, "") }))}
+                                        />
+                                        <button
+                                            type="button" className="email-verify-button"
+                                            disabled={emailState.busy || emailState.code.length !== 6} onClick={verifyCode}
+                                        >
+                                            {t("verifyCode")}
+                                        </button>
+                                    </div>
+                                </label>
+                            )}
                             {passwordField("password", "ti-lock", "password", "passwordPlaceholder")}
                             {passwordField("passwordConfirm", "ti-lock-check", "passwordConfirm", "passwordConfirmPlaceholder")}
                             {textField("phone", "ti-phone", "phone", { type: "tel", maxLength: 13, placeholder: "010-0000-0000", autoComplete: "tel" })}

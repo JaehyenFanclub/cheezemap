@@ -36,10 +36,6 @@ public record SignupRequest(
 
         @Schema(description = "성별", example = "true")
         @JsonProperty("SEX")
-        Boolean sex,
-
-        @Schema(description = "관리자 권한 여부", example = "false")
-        @NotNull(message = "권한 여부는 필수입니다.")
-        Boolean isAdmin
+        Boolean sex
 ) {
 }
