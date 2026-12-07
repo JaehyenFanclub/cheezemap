@@ -53,3 +53,6 @@ Thumbs.db
 
 # Claude Code 로컬 설정 (PC마다 경로가 다름)
 .claude/
+
+# 로컬 이미지 업로드 (S3 미설정 시)
+uploads/

@@ -63,6 +63,8 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/userImg/**",
                                 "/reviewImg/**",
+                                "/placeImg/**",
+                                "/menuImg/**",
                                 "/error"
                         ).permitAll()
 
