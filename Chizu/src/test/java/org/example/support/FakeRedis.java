@@ -33,6 +33,7 @@ public final class FakeRedis {
         when(ops.increment(anyString())).thenAnswer(i -> Long.parseLong(
                 store.merge(i.getArgument(0), "1", (a, b) -> String.valueOf(Long.parseLong(a) + 1))));
         when(template.hasKey(anyString())).thenAnswer(i -> store.containsKey((String) i.getArgument(0)));
+        when(template.delete(anyString())).thenAnswer(i -> store.remove((String) i.getArgument(0)) != null);
         when(template.delete(anyCollection())).thenAnswer(i -> {
             Collection<String> keys = i.getArgument(0);
             return keys.stream().filter(k -> store.remove(k) != null).count();

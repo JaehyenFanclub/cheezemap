@@ -34,6 +34,7 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final TokenBlacklist tokenBlacklist;
+    private final LoginAttemptLimiter loginAttemptLimiter;
     private final EmailVerificationService emailVerificationService;
 
     @Transactional
@@ -67,13 +68,14 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public LoginResponse login(LoginRequest request) {
-        User user = userRepository.findByEmailAndDeletedFalse(request.userEmail())
-                .orElseThrow(() -> new IllegalArgumentException("이메일 또는 비밀번호가 올바르지 않습니다."));
-
-        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
+    public LoginResponse login(LoginRequest request, String ip) {
+        loginAttemptLimiter.check(request.userEmail(), ip);
+        User user = userRepository.findByEmailAndDeletedFalse(request.userEmail()).orElse(null);
+        if (user == null || !passwordEncoder.matches(request.password(), user.getPassword())) {
+            loginAttemptLimiter.fail(request.userEmail());
             throw new IllegalArgumentException("이메일 또는 비밀번호가 올바르지 않습니다.");
         }
+        loginAttemptLimiter.reset(request.userEmail());
 
         String token = jwtTokenProvider.createToken(user.getId(), user.getEmail());
         return new LoginResponse("로그인에 성공했습니다.", "200", token);

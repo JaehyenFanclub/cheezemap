@@ -10,6 +10,23 @@ const PROVIDERS_FAILED = {
     ja: "ソーシャルログインを読み込めませんでした。",
     en: "Could not load social sign-in options."
 };
+// 서버는 한국어 문구로 응답하므로 알려진 문구는 화면 언어로 바꿔 보여준다.
+const SERVER_ERRORS = {
+    "이메일 또는 비밀번호가 올바르지 않습니다.": {
+        ja: "メールアドレスまたはパスワードが正しくありません。", en: "Incorrect email or password."
+    }
+};
+const TOO_MANY = {
+    ko: n => `로그인 시도가 너무 많습니다. ${n}분 후 다시 시도해주세요.`,
+    ja: n => `ログインの試行回数が多すぎます。${n}分後にもう一度お試しください。`,
+    en: n => `Too many login attempts. Please try again in ${n} min.`
+};
+
+function translateLoginError(message, language) {
+    const minutes = message.match(/^로그인 시도가 너무 많습니다\. (\d+)분 후/)?.[1];
+    if (minutes) return (TOO_MANY[language] || TOO_MANY.ko)(minutes);
+    return SERVER_ERRORS[message]?.[language] || message;
+}
 
 // 서버가 준 값 중 안전한 것만 쓴다: 영문/숫자 id, 이 사이트 안의 경로(/로 시작)만 링크로 만든다.
 function toProvider(row) {
@@ -52,7 +69,7 @@ export default function LoginModal() {
             setPassword("");
         } catch (err) {
             console.error("로그인 API 오류:", err);
-            setError(err.message);
+            setError(translateLoginError(err.message, language));
         } finally {
             setSubmitting(false);
         }
